@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SaaS Contracts Dashboard - Demo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateX(100%); }
+            to { transform: translateX(0); }
+        }
+        
+        .fade-in { animation: fadeIn 0.3s ease-in; }
+        .slide-in { animation: slideIn 0.3s ease-out; }
+        
+        .btn-primary {
+            @apply bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 transition-all font-medium;
+        }
+        
+        .btn-secondary {
+            @apply bg-gray-100 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-200 transition-all font-medium;
+        }
+        
+        .card {
+            @apply bg-white rounded-lg shadow-sm border border-gray-200;
+        }
+        
+        .input-field {
+            @apply w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Login Page (Initially shown) -->
+    <div id="loginPage" class="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl p-8 w-full max-w-md fade-in">
+            <!-- Header -->
+            <div class="text-center mb-8">
+                <div class="w-16 h-16 bg-gradient-to-r from-indigo-600 to-purple-600 rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg">
+                    <i class="fas fa-file-contract text-white text-2xl"></i>
+                </div>
+                <h1 class="text-3xl font-bold text-gray-900 mb-2">ContractHub</h1>
+                <p class="text-gray-600">Sign in to manage your contracts</p>
+            </div>
+
+            <!-- Login Form -->
+            <form id="loginForm" class="space-y-6">
+                <div>
+                    <label for="username" class="block text-sm font-medium text-gray-700 mb-2">Username</label>
+                    <div class="relative">
+                        <i class="fas fa-user absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                        <input id="username" type="text" class="input-field pl-10" placeholder="Enter your username" required>
+                    </div>
+                </div>
+
+                <div>
+                    <label for="password" class="block text-sm font-medium text-gray-700 mb-2">Password</label>
+                    <div class="relative">
+                        <i class="fas fa-lock absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                        <input id="password" type="password" class="input-field pl-10" placeholder="Enter your password" required>
+                    </div>
+                </div>
+
+                <!-- Error Message -->
+                <div id="loginError" class="hidden bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg flex items-center">
+                    <i class="fas fa-exclamation-circle mr-2"></i>
+                    <span id="errorText">Invalid credentials. Use password: test123</span>
+                </div>
+
+                <!-- Submit Button -->
+                <button type="submit" class="w-full bg-gradient-to-r from-indigo-600 to-purple-600 text-white py-3 px-4 rounded-lg hover:from-indigo-700 hover:to-purple-700 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition-all font-medium flex items-center justify-center">
+                    <i class="fas fa-sign-in-alt mr-2"></i>
+                    Sign In
+                </button>
+
+                <!-- Skip Login Button -->
+                <button type="button" id="skipLoginBtn" class="w-full bg-gray-100 text-gray-700 py-3 px-4 rounded-lg hover:bg-gray-200 focus:ring-2 focus:ring-gray-500 focus:ring-offset-2 transition-all font-medium flex items-center justify-center mt-3">
+                    <i class="fas fa-arrow-right mr-2"></i>
+                    Skip Login (Demo Mode)
+                </button>
+            </form>
+
+            <!-- Demo Credentials -->
+            <div class="mt-8 p-4 bg-blue-50 rounded-lg border border-blue-200">
+                <h4 class="text-sm font-medium text-blue-900 mb-2">Demo Credentials</h4>
+                <div class="text-sm text-blue-700 space-y-1">
+                    <p><strong>Username:</strong> Any username</p>
+                    <p><strong>Password:</strong> <code class="bg-blue-100 px-2 py-1 rounded font-mono">test123</code></p>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <div class="mt-6 text-center text-sm text-gray-500">
+                <p>© 2024 ContractHub. All rights reserved.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Dashboard (Initially hidden) -->
+    <div id="dashboard" class="hidden min-h-screen flex">
+        <!-- Sidebar -->
+        <div id="sidebar" class="bg-gray-900 text-white w-64 min-h-screen flex flex-col transition-all duration-300">
+            <!-- Header -->
+            <div class="p-6 border-b border-gray-800">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center">
+                        <div class="w-8 h-8 bg-gradient-to-r from-indigo-600 to-purple-600 rounded-lg flex items-center justify-center mr-3 shadow-lg">
+                            <i class="fas fa-file-contract text-sm"></i>
+                        </div>
+                        <div>
+                            <h1 class="text-xl font-bold">ContractHub</h1>
+                            <p class="text-xs text-gray-400">Contract Management</p>
+                        </div>
+                    </div>
+                    
+                    <button id="sidebarToggle" class="p-2 rounded-lg hover:bg-gray-800 transition-colors">
+                        <i class="fas fa-chevron-left text-sm"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Navigation Menu -->
+            <nav class="flex-1 p-4 space-y-2">
+                <button class="nav-item active w-full flex items-center px-4 py-3 rounded-lg transition-all bg-indigo-600 text-white shadow-lg">
+                    <i class="fas fa-file-contract mr-3"></i>
+                    <div class="flex-1 text-left">
+                        <div class="font-medium">Contracts</div>
+                        <div class="text-xs opacity-75">Manage all contracts</div>
+                    </div>
+                </button>
+
+                <button class="nav-item w-full flex items-center px-4 py-3 rounded-lg transition-all text-gray-300 hover:bg-gray-800 hover:text-white">
+                    <i class="fas fa-chart-line mr-3"></i>
+                    <div class="flex-1 text-left">
+                        <div class="font-medium">Insights</div>
+                        <div class="text-xs opacity-75">AI-powered analytics</div>
+                    </div>
+                </button>
+
+                <button class="nav-item w-full flex items-center px-4 py-3 rounded-lg transition-all text-gray-300 hover:bg-gray-800 hover:text-white">
+                    <i class="fas fa-chart-bar mr-3"></i>
+                    <div class="flex-1 text-left">
+                        <div class="font-medium">Reports</div>
+                        <div class="text-xs opacity-75">Generate reports</div>
+                    </div>
+                </button>
+
+                <button class="nav-item w-full flex items-center px-4 py-3 rounded-lg transition-all text-gray-300 hover:bg-gray-800 hover:text-white">
+                    <i class="fas fa-cog mr-3"></i>
+                    <div class="flex-1 text-left">
+                        <div class="font-medium">Settings</div>
+                        <div class="text-xs opacity-75">App preferences</div>
+                    </div>
+                </button>
+            </nav>
+
+            <!-- Footer -->
+            <div class="p-4 border-t border-gray-800">
+                <div class="text-xs text-gray-400 text-center">
+                    <p>Version 1.0.0</p>
+                    <p class="mt-1">© 2024 ContractHub</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="flex-1 flex flex-col">
+            <!-- Topbar -->
+            <div class="bg-white border-b border-gray-200 px-6 py-4 flex justify-between items-center shadow-sm">
+                <!-- Left Section -->
+                <div class="flex items-center space-x-4">
+                    <div>
+                        <h2 class="text-2xl font-bold text-gray-900">Contracts Dashboard</h2>
+                        <p class="text-sm text-gray-500">Welcome back, <span id="usernameDisplay">User</span></p>
+                    </div>
+                </div>
+
+                <!-- Right Section -->
+                <div class="flex items-center space-x-4">
+                    <!-- Upload Button -->
+                    <button id="uploadBtn" class="bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 transition-all font-medium flex items-center">
+                        <i class="fas fa-upload mr-2"></i>
+                        Upload Contract
+                    </button>
+
+                    <!-- Notifications -->
+                    <div class="relative">
+                        <button id="notificationBtn" class="relative p-2 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg transition-colors">
+                            <i class="fas fa-bell text-lg"></i>
+                            <span class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">2</span>
+                        </button>
+                    </div>
+
+                    <!-- User Menu -->
+                    <div class="relative">
+                        <button id="userMenuBtn" class="flex items-center space-x-3 text-gray-700 hover:text-gray-900 p-2 rounded-lg hover:bg-gray-100 transition-colors">
+                            <div class="w-8 h-8 bg-gradient-to-r from-indigo-600 to-purple-600 rounded-full flex items-center justify-center shadow-lg">
+                                <span class="text-white text-sm font-medium" id="userInitial">U</span>
+                            </div>
+                            
+                            <div class="hidden md:block text-left">
+                                <p class="text-sm font-medium" id="userDisplayName">User</p>
+                                <p class="text-xs text-gray-500">Contract Manager</p>
+                            </div>
+                            
+                            <i class="fas fa-chevron-down text-sm"></i>
+                        </button>
+
+                        <!-- User Dropdown -->
+                        <div id="userDropdown" class="hidden absolute right-0 mt-2 w-56 bg-white rounded-lg shadow-lg border border-gray-200 py-2 z-50">
+                            <div class="px-4 py-2 border-b border-gray-200">
+                                <p class="text-sm font-medium text-gray-900" id="dropdownUsername">User</p>
+                                <p class="text-xs text-gray-500" id="dropdownEmail">user@company.com</p>
+                            </div>
+                            
+                            <div class="py-1">
+                                <button class="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 flex items-center">
+                                    <i class="fas fa-user mr-3 text-gray-400"></i>
+                                    Profile Settings
+                                </button>
+                                
+                                <button class="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 flex items-center">
+                                    <i class="fas fa-cog mr-3 text-gray-400"></i>
+                                    Preferences
+                                </button>
+                            </div>
+                            
+                            <div class="border-t border-gray-200 py-1">
+                                <button id="logoutBtn" class="w-full text-left px-4 py-2 text-sm text-red-700 hover:bg-red-50 flex items-center">
+                                    <i class="fas fa-sign-out-alt mr-3 text-red-500"></i>
+                                    Sign Out
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Content Area -->
+            <main class="flex-1 overflow-y-auto p-6 fade-in">
+                <!-- Stats Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                    <div class="card p-6">
+                        <div class="flex items-center">
+                            <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-file-contract text-blue-600 text-xl"></i>
+                            </div>
+                            <div class="ml-4">
+                                <p class="text-sm font-medium text-gray-600">Total Contracts</p>
+                                <p class="text-2xl font-bold text-gray-900">8</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card p-6">
+                        <div class="flex items-center">
+                            <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-check-circle text-green-600 text-xl"></i>
+                            </div>
+                            <div class="ml-4">
+                                <p class="text-sm font-medium text-gray-600">Active</p>
+                                <p class="text-2xl font-bold text-gray-900">4</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card p-6">
+                        <div class="flex items-center">
+                            <div class="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-clock text-orange-600 text-xl"></i>
+                            </div>
+                            <div class="ml-4">
+                                <p class="text-sm font-medium text-gray-600">Renewal Due</p>
+                                <p class="text-2xl font-bold text-gray-900">2</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card p-6">
+                        <div class="flex items-center">
+                            <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-dollar-sign text-purple-600 text-xl"></i>
+                            </div>
+                            <div class="ml-4">
+                                <p class="text-sm font-medium text-gray-600">Total Value</p>
+                                <p class="text-2xl font-bold text-gray-900">$7.2M</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Filters -->
+                <div class="card p-6 mb-6">
+                    <div class="grid grid-cols-1 md:grid-cols-5 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Search</label>
+                            <div class="relative">
+                                <i class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                                <input id="searchInput" type="text" placeholder="Search contracts..." class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Status</label>
+                            <select id="statusFilter" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+                                <option value="">All Statuses</option>
+                                <option value="Active">Active</option>
+                                <option value="Expired">Expired</option>
+                                <option value="Renewal Due">Renewal Due</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Risk Level</label>
+                            <select id="riskFilter" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+                                <option value="">All Risk Levels</option>
+                                <option value="High">High</option>
+                                <option value="Medium">Medium</option>
+                                <option value="Low">Low</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Type</label>
+                            <select id="typeFilter" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+                                <option value="">All Types</option>
+                                <option value="Service Agreement">Service Agreement</option>
+                                <option value="License Agreement">License Agreement</option>
+                                <option value="Master Service Agreement">Master Service Agreement</option>
+                                <option value="Infrastructure Agreement">Infrastructure Agreement</option>
+                            </select>
+                        </div>
+
+                        <div class="flex items-end">
+                            <button id="clearFilters" class="w-full bg-gray-100 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-200 transition-all font-medium">
+                                <i class="fas fa-times mr-2"></i>
+                                Clear
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Contracts Table -->
+                <div class="card overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Contract</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Parties</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Value</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Expiry Date</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Risk</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody class="bg-white divide-y divide-gray-200">
+                                <tr class="hover:bg-gray-50 transition-colors">
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div>
+                                            <div class="font-medium text-gray-900">MSA 2025</div>
+                                            <div class="text-sm text-gray-500">Master Service Agreement</div>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="text-gray-900">Microsoft & ABC Corp</div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="text-gray-900 font-medium">$2,500,000</div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="text-gray-900">Dec 31, 2025</div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full border bg-green-100 text-green-800 border-green-200">Active</span>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full border bg-yellow-100 text-yellow-800 border-yellow-200">Medium</span>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <button class="text-indigo-600 hover:text-indigo-900 font-medium text-sm" onclick="showContractDetail()">View Details</button>
+                                    </td>
+                                </tr>
+
+                                <tr class="hover:bg-gray-50 transition-colors">
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div>
+                                            <div class="font-medium text-gray-900">Network Services Agreement</div>
+                                            <div class="text-sm text-gray-500">Service Agreement</div>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="text-gray-900">TelNet & ABC Corp</div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="text-gray-900 font-medium">$850,000</div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="text-gray-900">Oct 10, 2025</div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full border bg-orange-100 text-orange-800 border-orange-200">Renewal Due</span>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full border bg-red-100 text-red-800 border-red-200">High</span>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <button class="text-indigo-600 hover:text-indigo-900 font-medium text-sm" onclick="showContractDetail()">View Details</button>
+                                    </td>
+                                </tr>
+
+                                <tr class="hover:bg-gray-50 transition-colors">
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div>
+                                            <div class="font-medium text-gray-900">Cloud Infrastructure Contract</div>
+                                            <div class="text-sm text-gray-500">Infrastructure Agreement</div>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="text-gray-900">AWS & ABC Corp</div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="text-gray-900 font-medium">$1,200,000</div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="text-gray-900">Jun 15, 2024</div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full border bg-red-100 text-red-800 border-red-200">Expired</span>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full border bg-green-100 text-green-800 border-green-200">Low</span>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <button class="text-indigo-600 hover:text-indigo-900 font-medium text-sm" onclick="showContractDetail()">View Details</button>
+                                    </td>
+                                </tr>
+
+                                <tr class="hover:bg-gray-50 transition-colors">
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div>
+                                            <div class="font-medium text-gray-900">Software License Agreement</div>
+                                            <div class="text-sm text-gray-500">License Agreement</div>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="text-gray-900">Adobe & ABC Corp</div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="text-gray-900 font-medium">$450,000</div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="text-gray-900">Mar 20, 2025</div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full border bg-green-100 text-green-800 border-green-200">Active</span>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full border bg-green-100 text-green-800 border-green-200">Low</span>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <button class="text-indigo-600 hover:text-indigo-900 font-medium text-sm" onclick="showContractDetail()">View Details</button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Upload Modal (Initially hidden) -->
+    <div id="uploadModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl fade-in">
+            <div class="p-6 border-b border-gray-200">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-xl font-bold text-gray-900">Upload Contract</h3>
+                    <button id="closeUploadModal" class="text-gray-400 hover:text-gray-600">
+                        <i class="fas fa-times text-xl"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="p-6">
+                <div class="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center hover:border-indigo-400 transition-colors">
+                    <i class="fas fa-cloud-upload-alt text-4xl text-gray-400 mb-4"></i>
+                    <h4 class="text-lg font-medium text-gray-900 mb-2">Drop files here or click to browse</h4>
+                    <p class="text-gray-500 mb-4">Supported formats: PDF, DOC, DOCX (Max 10MB)</p>
+                    <input type="file" multiple accept=".pdf,.doc,.docx" class="hidden" id="fileInput">
+                    <button onclick="document.getElementById('fileInput').click()" class="bg-indigo-600 text-white px-6 py-2 rounded-lg hover:bg-indigo-700 transition-colors">
+                        Choose Files
+                    </button>
+                </div>
+                
+                <div class="mt-6 flex justify-end space-x-3">
+                    <button id="cancelUpload" class="bg-gray-100 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-200 transition-colors">Cancel</button>
+                    <button class="bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 transition-colors">Upload</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Contract Detail Modal (Initially hidden) -->
+    <div id="contractDetailModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[90vh] overflow-y-auto fade-in">
+            <div class="p-6 border-b border-gray-200 sticky top-0 bg-white">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h3 class="text-2xl font-bold text-gray-900">MSA 2025</h3>
+                        <p class="text-gray-600">Master Service Agreement</p>
+                    </div>
+                    <button id="closeContractDetail" class="text-gray-400 hover:text-gray-600">
+                        <i class="fas fa-times text-xl"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="p-6">
+                <!-- Contract Info -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                    <div class="card p-4">
+                        <h4 class="font-semibold text-gray-900 mb-3">Contract Details</h4>
+                        <div class="space-y-2 text-sm">
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">Parties:</span>
+                                <span class="font-medium">Microsoft & ABC Corp</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">Start Date:</span>
+                                <span class="font-medium">Jan 1, 2023</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">Expiry Date:</span>
+                                <span class="font-medium">Dec 31, 2025</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">Value:</span>
+                                <span class="font-medium">$2,500,000</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card p-4">
+                        <h4 class="font-semibold text-gray-900 mb-3">Risk Assessment</h4>
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm text-gray-600">Overall Risk:</span>
+                                <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full border bg-yellow-100 text-yellow-800 border-yellow-200">Medium</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm text-gray-600">Status:</span>
+                                <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full border bg-green-100 text-green-800 border-green-200">Active</span>
+                            </div>
+                            <div class="text-sm text-gray-600">
+                                <p>Comprehensive master service agreement covering cloud services, software licensing, and technical support.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Key Clauses -->
+                <div class="mb-8">
+                    <h4 class="text-lg font-semibold text-gray-900 mb-4">Key Clauses</h4>
+                    <div class="space-y-4">
+                        <div class="card p-4 border-l-4 border-red-400">
+                            <div class="flex items-start justify-between">
+                                <div class="flex-1">
+                                    <h5 class="font-medium text-gray-900">Liability Cap</h5>
+                                    <p class="text-sm text-gray-600 mt-1">Total liability limited to 12 months' fees, excluding data breach costs.</p>
+                                    <p class="text-xs text-gray-500 mt-2">Section 8.1 • Confidence: 87%</p>
+                                </div>
+                                <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full border bg-red-100 text-red-800 border-red-200">High Risk</span>
+                            </div>
+                        </div>
+
+                        <div class="card p-4 border-l-4 border-yellow-400">
+                            <div class="flex items-start justify-between">
+                                <div class="flex-1">
+                                    <h5 class="font-medium text-gray-900">Termination</h5>
+                                    <p class="text-sm text-gray-600 mt-1">Either party may terminate with 90 days written notice.</p>
+                                    <p class="text-xs text-gray-500 mt-2">Section 12.2 • Confidence: 82%</p>
+                                </div>
+                                <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full border bg-yellow-100 text-yellow-800 border-yellow-200">Medium Risk</span>
+                            </div>
+                        </div>
+
+                        <div class="card p-4 border-l-4 border-green-400">
+                            <div class="flex items-start justify-between">
+                                <div class="flex-1">
+                                    <h5 class="font-medium text-gray-900">Data Protection</h5>
+                                    <p class="text-sm text-gray-600 mt-1">GDPR compliance required with annual audits.</p>
+                                    <p class="text-xs text-gray-500 mt-2">Section 15.3 • Confidence: 91%</p>
+                                </div>
+                                <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full border bg-green-100 text-green-800 border-green-200">Low Risk</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AI Insights -->
+                <div class="mb-8">
+                    <h4 class="text-lg font-semibold text-gray-900 mb-4">AI Insights & Recommendations</h4>
+                    <div class="space-y-4">
+                        <div class="bg-red-50 border border-red-200 rounded-lg p-4">
+                            <div class="flex items-start">
+                                <i class="fas fa-exclamation-triangle text-red-600 mt-1 mr-3"></i>
+                                <div>
+                                    <h5 class="font-medium text-red-900">High Risk Alert</h5>
+                                    <p class="text-sm text-red-700 mt-1">Liability cap excludes data breach costs, creating unlimited exposure for security incidents.</p>
+                                    <p class="text-sm font-medium text-red-800 mt-2">Recommendation: Negotiate specific data breach liability limits.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
+                            <div class="flex items-start">
+                                <i class="fas fa-clock text-yellow-600 mt-1 mr-3"></i>
+                                <div>
+                                    <h5 class="font-medium text-yellow-900">Renewal Notice</h5>
+                                    <p class="text-sm text-yellow-700 mt-1">Contract auto-renews unless cancelled 60 days before expiry.</p>
+                                    <p class="text-sm font-medium text-yellow-800 mt-2">Recommendation: Set calendar reminder for renewal decision 90 days before expiry.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-green-50 border border-green-200 rounded-lg p-4">
+                            <div class="flex items-start">
+                                <i class="fas fa-check-circle text-green-600 mt-1 mr-3"></i>
+                                <div>
+                                    <h5 class="font-medium text-green-900">Compliance Strength</h5>
+                                    <p class="text-sm text-green-700 mt-1">Strong data protection clauses align with regulatory requirements.</p>
+                                    <p class="text-sm font-medium text-green-800 mt-2">Recommendation: Maintain current data protection standards.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Application State
+        let currentUser = null;
+        let sidebarCollapsed = false;
+
+        // DOM Elements
+        const loginPage = document.getElementById('loginPage');
+        const dashboard = document.getElementById('dashboard');
+        const loginForm = document.getElementById('loginForm');
+        const loginError = document.getElementById('loginError');
+        const uploadModal = document.getElementById('uploadModal');
+        const contractDetailModal = document.getElementById('contractDetailModal');
+        const sidebar = document.getElementById('sidebar');
+
+        // Login functionality
+        loginForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            if (password === 'test123') {
+                loginUser(username);
+            } else {
+                loginError.classList.remove('hidden');
+            }
+        });
+
+        // Skip login functionality
+        document.getElementById('skipLoginBtn').addEventListener('click', function() {
+            loginUser('Demo User');
+        });
+
+        // Shared login function
+        function loginUser(username) {
+            currentUser = { username, email: `${username.toLowerCase().replace(' ', '')}@company.com` };
+            
+            // Update user display
+            document.getElementById('usernameDisplay').textContent = username;
+            document.getElementById('userDisplayName').textContent = username;
+            document.getElementById('dropdownUsername').textContent = username;
+            document.getElementById('dropdownEmail').textContent = currentUser.email;
+            document.getElementById('userInitial').textContent = username.charAt(0).toUpperCase();
+            
+            // Hide login, show dashboard
+            loginPage.classList.add('hidden');
+            dashboard.classList.remove('hidden');
+            loginError.classList.add('hidden');
+        }
+
+        // Logout functionality
+        document.getElementById('logoutBtn').addEventListener('click', function() {
+            currentUser = null;
+            dashboard.classList.add('hidden');
+            loginPage.classList.remove('hidden');
+            document.getElementById('username').value = '';
+            document.getElementById('password').value = '';
+            closeAllDropdowns();
+        });
+
+        // Sidebar toggle
+        document.getElementById('sidebarToggle').addEventListener('click', function() {
+            sidebarCollapsed = !sidebarCollapsed;
+            
+            if (sidebarCollapsed) {
+                sidebar.classList.remove('w-64');
+                sidebar.classList.add('w-16');
+                // Hide text elements
+                sidebar.querySelectorAll('.nav-item > div:last-child').forEach(el => el.classList.add('hidden'));
+                sidebar.querySelector('.p-6 > div > div:first-child').classList.add('hidden');
+                sidebar.querySelector('.p-4.border-t').classList.add('hidden');
+                document.querySelector('#sidebarToggle i').className = 'fas fa-chevron-right text-sm';
+            } else {
+                sidebar.classList.remove('w-16');
+                sidebar.classList.add('w-64');
+                // Show text elements
+                sidebar.querySelectorAll('.nav-item > div:last-child').forEach(el => el.classList.remove('hidden'));
+                sidebar.querySelector('.p-6 > div > div:first-child').classList.remove('hidden');
+                sidebar.querySelector('.p-4.border-t').classList.remove('hidden');
+                document.querySelector('#sidebarToggle i').className = 'fas fa-chevron-left text-sm';
+            }
+        });
+
+        // Upload modal
+        document.getElementById('uploadBtn').addEventListener('click', function() {
+            uploadModal.classList.remove('hidden');
+        });
+
+        document.getElementById('closeUploadModal').addEventListener('click', function() {
+            uploadModal.classList.add('hidden');
+        });
+
+        document.getElementById('cancelUpload').addEventListener('click', function() {
+            uploadModal.classList.add('hidden');
+        });
+
+        // Contract detail modal
+        function showContractDetail() {
+            contractDetailModal.classList.remove('hidden');
+        }
+
+        document.getElementById('closeContractDetail').addEventListener('click', function() {
+            contractDetailModal.classList.add('hidden');
+        });
+
+        // User menu dropdown
+        document.getElementById('userMenuBtn').addEventListener('click', function(e) {
+            e.stopPropagation();
+            const dropdown = document.getElementById('userDropdown');
+            dropdown.classList.toggle('hidden');
+        });
+
+        // Notification dropdown
+        document.getElementById('notificationBtn').addEventListener('click', function(e) {
+            e.stopPropagation();
+            // You can add notification dropdown functionality here
+        });
+
+        // Close dropdowns when clicking outside
+        function closeAllDropdowns() {
+            document.getElementById('userDropdown').classList.add('hidden');
+        }
+
+        document.addEventListener('click', closeAllDropdowns);
+
+        // Close modals when clicking outside
+        uploadModal.addEventListener('click', function(e) {
+            if (e.target === uploadModal) {
+                uploadModal.classList.add('hidden');
+            }
+        });
+
+        contractDetailModal.addEventListener('click', function(e) {
+            if (e.target === contractDetailModal) {
+                contractDetailModal.classList.add('hidden');
+            }
+        });
+
+        // File upload handling
+        document.getElementById('fileInput').addEventListener('change', function(e) {
+            const files = e.target.files;
+            if (files.length > 0) {
+                console.log('Files selected:', files);
+                // You can add file upload logic here
+            }
+        });
+
+        // Navigation menu items
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', function() {
+                // Remove active class from all items
+                document.querySelectorAll('.nav-item').forEach(nav => {
+                    nav.classList.remove('bg-indigo-600', 'text-white', 'shadow-lg');
+                    nav.classList.add('text-gray-300', 'hover:bg-gray-800', 'hover:text-white');
+                });
+                
+                // Add active class to clicked item
+                this.classList.remove('text-gray-300', 'hover:bg-gray-800', 'hover:text-white');
+                this.classList.add('bg-indigo-600', 'text-white', 'shadow-lg');
+            });
+        });
+
+        // Contract data for filtering
+        const contractsData = [
+            {
+                name: 'MSA 2025',
+                type: 'Master Service Agreement',
+                parties: 'Microsoft & ABC Corp',
+                value: '$2,500,000',
+                expiry: 'Dec 31, 2025',
+                status: 'Active',
+                risk: 'Medium'
+            },
+            {
+                name: 'Network Services Agreement',
+                type: 'Service Agreement',
+                parties: 'TelNet & ABC Corp',
+                value: '$850,000',
+                expiry: 'Oct 10, 2025',
+                status: 'Renewal Due',
+                risk: 'High'
+            },
+            {
+                name: 'Cloud Infrastructure Contract',
+                type: 'Infrastructure Agreement',
+                parties: 'AWS & ABC Corp',
+                value: '$1,200,000',
+                expiry: 'Jun 15, 2024',
+                status: 'Expired',
+                risk: 'Low'
+            },
+            {
+                name: 'Software License Agreement',
+                type: 'License Agreement',
+                parties: 'Adobe & ABC Corp',
+                value: '$450,000',
+                expiry: 'Mar 20, 2025',
+                status: 'Active',
+                risk: 'Low'
+            }
+        ];
+
+        // Filter functionality
+        function filterContracts() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const statusFilter = document.getElementById('statusFilter').value;
+            const riskFilter = document.getElementById('riskFilter').value;
+            const typeFilter = document.getElementById('typeFilter').value;
+
+            const tableBody = document.querySelector('tbody');
+            const rows = tableBody.querySelectorAll('tr');
+
+            rows.forEach((row, index) => {
+                const contract = contractsData[index];
+                if (!contract) return;
+
+                let showRow = true;
+
+                // Search filter
+                if (searchTerm && !contract.name.toLowerCase().includes(searchTerm) && 
+                    !contract.parties.toLowerCase().includes(searchTerm) && 
+                    !contract.type.toLowerCase().includes(searchTerm)) {
+                    showRow = false;
+                }
+
+                // Status filter
+                if (statusFilter && contract.status !== statusFilter) {
+                    showRow = false;
+                }
+
+                // Risk filter
+                if (riskFilter && contract.risk !== riskFilter) {
+                    showRow = false;
+                }
+
+                // Type filter
+                if (typeFilter && contract.type !== typeFilter) {
+                    showRow = false;
+                }
+
+                row.style.display = showRow ? '' : 'none';
+            });
+
+            // Update results count
+            const visibleRows = Array.from(rows).filter(row => row.style.display !== 'none').length;
+            updateResultsCount(visibleRows);
+        }
+
+        function updateResultsCount(count) {
+            // You can add a results counter here if needed
+            console.log(`Showing ${count} contracts`);
+        }
+
+        function clearAllFilters() {
+            document.getElementById('searchInput').value = '';
+            document.getElementById('statusFilter').value = '';
+            document.getElementById('riskFilter').value = '';
+            document.getElementById('typeFilter').value = '';
+            filterContracts();
+        }
+
+        // Add event listeners for filters
+        document.getElementById('searchInput').addEventListener('input', filterContracts);
+        document.getElementById('statusFilter').addEventListener('change', filterContracts);
+        document.getElementById('riskFilter').addEventListener('change', filterContracts);
+        document.getElementById('typeFilter').addEventListener('change', filterContracts);
+        document.getElementById('clearFilters').addEventListener('click', clearAllFilters);
+
+        // Initialize tooltips and other interactive elements
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('SaaS Contracts Dashboard Demo Loaded');
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'97f0790d90612ffb',t:'MTc1Nzg1OTA3OS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
+
+
+
+
